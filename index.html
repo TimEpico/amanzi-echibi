@@ -7,7 +7,8 @@
 <header><a class="brand" href="#">Amanzi echibi</a><nav><a href="#catalog">Ароматы</a><a href="#story">О флаконе</a></nav>
 <button class="basket" onclick="openCart()">Корзина <span id="count">0</span></button></header>
 <main>
-<section class="hero">
+<div id="track"><section class="hero">
+<div id="stage" aria-hidden="true"></div>
 <img id="photo" src="citrus.jpg" alt="Гель «Цитрус и ваниль» у кухонной мойки">
 <div class="copy">
 <div class="label">Гель для мытья посуды</div>
@@ -16,7 +17,8 @@
 <button class="btn" id="buy">В корзину · 349 ₽</button><a class="link" href="#catalog">Оба аромата ↓</a>
 </div>
 <div class="controls"><button aria-label="Предыдущий аромат">←</button><span id="position">01 / 02</span><button aria-label="Следующий аромат">→</button></div>
-</section>
+</section></div>
+<script type="module" src="bottle.js"></script>
 <section id="catalog"><h2>Выберите аромат</h2>
 <p>Это демоверсия. Цены примерные, заказы пробные.</p>
 <div class="products">
@@ -34,6 +36,7 @@ document.querySelectorAll('.controls button').forEach(button=>button.onclick=()=
   const photo=document.querySelector('#photo')
   photo.classList.toggle("fruit", Boolean(current))
   photo.src=product.querySelector('img').src
+  photo.dispatchEvent(new Event("aroma"))
   photo.alt=product.querySelector('img').alt
   document.querySelector('h1').innerHTML=current?'<em>Личи</em>': 'Цитрус<br><em>и ваниль</em>'
   document.querySelector('#scent').textContent=product.querySelector('p').textContent

@@ -68,3 +68,19 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 .controls{gap:4px;right:3%}
 .controls button{width:36px}
 }
+
+#stage{display:none;pointer-events:none}
+#track.movie{height:185svh}
+.movie .hero{position:sticky;top:76px;height:calc(100svh - 76px);min-height:0;background:#17120e;overflow:hidden}
+.movie .hero #photo{width:110%;height:110%;inset:-5%;filter:blur(19px) brightness(.53);mask-image:none;clip-path:none;object-fit:cover}
+.movie .hero:before{background:linear-gradient(90deg,#130e09 4%,#17120ebe 35%,transparent 72%),linear-gradient(transparent 65%,#140d08)}
+.movie #stage{display:block;position:absolute;inset:0;z-index:-1}
+#stage canvas{display:block;width:100%;height:100%}
+.movie .copy,.movie .controls{opacity:var(--visible);transform:translateY(var(--shift))}
+@media(max-width:740px){
+.movie .hero{top:70px;height:calc(100svh - 70px);padding:0 6vw 4svh;align-items:end}
+.movie .hero:before{background:linear-gradient(transparent 20%,#17120e 62%)}
+.movie .controls{top:4%;right:3%}
+.movie h1{font-size:min(14vw,7svh);margin:10px 0;min-height:2.1em}
+.movie .copy p{font-size:16px;margin-bottom:15px}
+}
