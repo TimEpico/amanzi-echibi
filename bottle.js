@@ -108,7 +108,7 @@ async function start(){
     if(!height)return
     const mobile=width<=740
     const target=T.MathUtils.clamp((track.offsetTop-track.getBoundingClientRect().top)/(track.offsetHeight-innerHeight),0,1)
-    const dt=T.MathUtils.clamp((now-last)/1000,0,.08)
+    const dt=T.MathUtils.clamp((now-last)/1000,0,.032)
     last=now
     progress=progress===undefined?target:T.MathUtils.damp(progress,target,12,dt)
     if(Math.abs(target-progress)<.00025)progress=target
