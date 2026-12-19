@@ -88,5 +88,5 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 #stage canvas{position:relative}
 @media(max-width:740px){.movie #stage:before{left:50%;bottom:47%;width:24svh}}
 
-.movie h1:has(em:only-child){display:grid;align-items:center}
+.movie h1:has(em:only-child){min-height:2.1em;display:grid;align-items:center}
 .movie #scent{min-height:3em}
