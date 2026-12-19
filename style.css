@@ -84,3 +84,6 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 .movie h1{font-size:min(14vw,7svh);margin:10px 0;min-height:2.1em}
 .movie .copy p{font-size:16px;margin-bottom:15px}
 }
+.movie #stage:before{content:"";position:absolute;left:70%;bottom:0;width:38svh;height:6%;transform:translateX(-50%);background:radial-gradient(ellipse,#080401 0%,transparent 70%);opacity:var(--shadow)}
+#stage canvas{position:relative}
+@media(max-width:740px){.movie #stage:before{left:50%;bottom:47%;width:24svh}}
