@@ -90,3 +90,7 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 
 .movie h1:has(em:only-child){min-height:2.1em;display:grid;align-items:center}
 .movie #scent{min-height:3em}
+
+#track:not(.movie)::after{content:"";display:block;height:65svh}
+#track:not(.movie) .hero{position:sticky;top:clamp(-400px,100svh - 640px,70px)}
+#track:not(.movie) h1:has(em:only-child){min-height:2.1em;display:grid;align-items:center}

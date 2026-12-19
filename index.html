@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amanzi echibi — гели для мытья посуды</title>
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=aroma3"></head>
 <body>
 <header><a class="brand" href="#">Amanzi echibi</a><nav><a href="#catalog">Ароматы</a><a href="#story">О флаконе</a></nav>
 <button class="basket" onclick="openCart()">Корзина <span id="count">0</span></button></header>
@@ -18,7 +18,7 @@
 </div>
 <div class="controls"><button aria-label="Предыдущий аромат">←</button><span id="position">01 / 02</span><button aria-label="Следующий аромат">→</button></div>
 </section></div>
-<script type="module" src="bottle.js"></script>
+<script type="module" src="bottle.js?v=aroma3"></script>
 <section id="catalog"><h2>Выберите аромат</h2>
 <p>Это демоверсия. Цены примерные, заказы пробные.</p>
 <div class="products">
@@ -42,6 +42,18 @@ function selectAroma(index){
   document.querySelector('#scent').textContent=product.querySelector('p').textContent
   document.querySelector('#position').textContent=current?'02 / 02':'01 / 02'
 }
+const heroTrack=document.querySelector('#track')
+let passedTurn=false
+function syncAroma(second){
+  if(second===passedTurn)return
+  passedTurn=second
+  selectAroma(Number(second))
+}
+function scrollPhotos(){
+  if(!heroTrack.classList.contains('movie'))syncAroma(scrollY>=innerHeight*.16)
+}
+addEventListener('scroll',scrollPhotos,{passive:true})
+addEventListener('pageshow',scrollPhotos)
 document.querySelectorAll('.controls button').forEach(button=>button.onclick=()=>{
   selectAroma(1-current)
   document.querySelector('#photo').dispatchEvent(new Event('aroma'))

@@ -144,12 +144,12 @@ async function start(){
   key.position.set(-4,6,6)
   scene.add(key)
   stage.append(renderer.domElement)
-  let frame,progress,last,lychee=false
+  let frame,progress,last
   const controls=track.querySelectorAll('.controls,.copy')
   function draw(now){
     frame=0
     const width=stage.clientWidth,height=stage.clientHeight
-    if(!height)return
+    if(!height){scrollPhotos();return}
     const mobile=width<=740
     const target=T.MathUtils.clamp((track.offsetTop-track.getBoundingClientRect().top)/(track.offsetHeight-innerHeight),0,1)
     const dt=T.MathUtils.clamp((now-last)/1000,0,.032)
@@ -158,21 +158,18 @@ async function start(){
     if(Math.abs(target-progress)<.00025)progress=target
     else frame=requestAnimationFrame(draw)
     const p=progress
-    const turn=smooth(p,.01,.29)
+    const turn=smooth(p,0,.22)
     // Swap the front label while the back faces the camera.
-    if(lychee!==(turn>=.5)){
-      lychee=turn>=.5
-      selectAroma(Number(lychee))
-    }
-    const t=smooth(p,.4,.62)
-    const close=smooth(p,.44,.62)
-    const fade=smooth(p,.38,.48)
+    syncAroma(turn>=.5)
+    const t=smooth(p,.49,.65)
+    const close=smooth(p,.51,.65)
+    const fade=smooth(p,.46,.54)
     stage.style.setProperty("--shadow",1-fade)
     const scale=T.MathUtils.lerp(mobile ? .51 : .94, mobile ? Math.min(2.12,3.3*width/height) : 3.25,close)
     bottle.scale.setScalar(scale)
     bottle.position.set((mobile?0:1.13*width/height)*(1-t)+close*scale*(mobile ? .62 : .67),(mobile ? 1.24*(1-t) : 0)-close*scale*1.82,0)
     bottle.rotation.set(.055*(1-t),.18*(1-t)+Math.PI*2*turn,-.04*(1-t)+.09*Math.sin(turn*Math.PI))
-    dispense(.54+.46*Math.max(0,p-.62)/.38)
+    dispense(.54+.46*Math.max(0,p-.65)/.35)
     track.style.setProperty('--visible',1-fade)
     for(const element of controls)if(element.inert!==(fade===1))element.inert=fade===1
     track.style.setProperty('--shift',-fade*65+'px')
@@ -186,7 +183,7 @@ async function start(){
   }
   function resize(){
     track.classList.toggle('movie',!still.matches)
-    if(!stage.clientHeight)return
+    if(!stage.clientHeight){scrollPhotos();return}
     renderer.setPixelRatio(Math.min(Math.max(1,devicePixelRatio),1.6))
     renderer.setSize(stage.clientWidth,stage.clientHeight,false)
     camera.aspect=stage.clientWidth/stage.clientHeight
