@@ -30,17 +30,21 @@
 <script>
 let current=0
 const products=document.querySelectorAll('article')
-document.querySelectorAll('.controls button').forEach(button=>button.onclick=()=>{
-  current=1-current
+function selectAroma(index){
+  if(current===index)return
+  current=index
   const product=products[current]
   const photo=document.querySelector('#photo')
   photo.classList.toggle("fruit", Boolean(current))
   photo.src=product.querySelector('img').src
-  photo.dispatchEvent(new Event("aroma"))
   photo.alt=product.querySelector('img').alt
   document.querySelector('h1').innerHTML=current?'<em>Личи</em>': 'Цитрус<br><em>и ваниль</em>'
   document.querySelector('#scent').textContent=product.querySelector('p').textContent
   document.querySelector('#position').textContent=current?'02 / 02':'01 / 02'
+}
+document.querySelectorAll('.controls button').forEach(button=>button.onclick=()=>{
+  selectAroma(1-current)
+  document.querySelector('#photo').dispatchEvent(new Event('aroma'))
 })
 document.querySelector('#buy').onclick=()=>add(current)
 </script>

@@ -70,7 +70,7 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 }
 
 #stage{display:none;pointer-events:none}
-#track.movie{height:275svh}
+#track.movie{height:320svh}
 .movie .hero{position:sticky;top:76px;height:calc(100svh - 76px);min-height:0;background:#17120e;overflow:hidden}
 .movie .hero #photo{width:110%;height:110%;inset:-5%;filter:blur(19px) brightness(.53);mask-image:none;clip-path:none;object-fit:cover}
 .movie .hero:before{background:linear-gradient(90deg,#130e09 4%,#17120ebe 35%,transparent 72%),linear-gradient(transparent 65%,#140d08)}
@@ -87,3 +87,6 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 .movie #stage:before{content:"";position:absolute;left:70%;bottom:0;width:38svh;height:6%;transform:translateX(-50%);background:radial-gradient(ellipse,#080401 0%,transparent 70%);opacity:var(--shadow)}
 #stage canvas{position:relative}
 @media(max-width:740px){.movie #stage:before{left:50%;bottom:47%;width:24svh}}
+
+.movie h1:has(em:only-child){display:grid;align-items:center}
+.movie #scent{min-height:3em}

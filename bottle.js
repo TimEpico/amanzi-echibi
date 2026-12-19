@@ -144,7 +144,7 @@ async function start(){
   key.position.set(-4,6,6)
   scene.add(key)
   stage.append(renderer.domElement)
-  let frame,progress,last
+  let frame,progress,last,lychee=false
   const controls=track.querySelectorAll('.controls,.copy')
   function draw(now){
     frame=0
@@ -158,17 +158,24 @@ async function start(){
     if(Math.abs(target-progress)<.00025)progress=target
     else frame=requestAnimationFrame(draw)
     const p=progress
-    const t=smooth(p,0,.54)
-    const close=smooth(p,.24,.56)
-    stage.style.setProperty("--shadow",Math.max(0,1-p*5))
+    const turn=smooth(p,.01,.29)
+    // Swap the front label while the back faces the camera.
+    if(lychee!==(turn>=.5)){
+      lychee=turn>=.5
+      selectAroma(Number(lychee))
+    }
+    const t=smooth(p,.4,.62)
+    const close=smooth(p,.44,.62)
+    const fade=smooth(p,.38,.48)
+    stage.style.setProperty("--shadow",1-fade)
     const scale=T.MathUtils.lerp(mobile ? .51 : .94, mobile ? Math.min(2.12,3.3*width/height) : 3.25,close)
     bottle.scale.setScalar(scale)
     bottle.position.set((mobile?0:1.13*width/height)*(1-t)+close*scale*(mobile ? .62 : .67),(mobile ? 1.24*(1-t) : 0)-close*scale*1.82,0)
-    bottle.rotation.set(.055*(1-t),.18*(1-t)+Math.PI*2*t,-.04*(1-t)+.13*Math.sin(t*Math.PI))
-    dispense(p)
-    track.style.setProperty('--visible',Math.max(0,1-p*3))
-    for(const element of controls)if(element.inert!==(p>=1/3))element.inert=p>=1/3
-    track.style.setProperty('--shift',-p*140+'px')
+    bottle.rotation.set(.055*(1-t),.18*(1-t)+Math.PI*2*turn,-.04*(1-t)+.09*Math.sin(turn*Math.PI))
+    dispense(.54+.46*Math.max(0,p-.62)/.38)
+    track.style.setProperty('--visible',1-fade)
+    for(const element of controls)if(element.inert!==(fade===1))element.inert=fade===1
+    track.style.setProperty('--shift',-fade*65+'px')
     paper.map=labels[Number(photo.classList.contains('fruit'))]
     renderer.render(scene,camera)
   }
