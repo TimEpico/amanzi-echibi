@@ -41,7 +41,7 @@ async function start(){
   }
   mesh(new T.LatheGeometry([[0,-2.5],[.82,-2.5],[.93,-2.46],[.985,-2.35],[1,-2.18],[1,.49],[.99,.64],[.94,.83],[.84,1],[.68,1.15],[.4,1.31],[.34,1.37],[.34,1.56],[0,1.56]].map(v=>new T.Vector2(...v)),96),glass)
   cylinder(.36,.14,1.48)
-  for(const [radius,y] of [[.35,1.42],[.408,1.55],[.402,2.035],[.255,2.15],[.268,2.483]]){
+  for(const [radius,y] of [[.35,1.42],[.408,1.55],[.402,2.035],[.255,2.15]]){
     mesh(new T.TorusGeometry(radius,.018,10,80),collar,y).rotation.x=Math.PI/2
   }
   mesh(new T.TorusGeometry(.92,.048,12,96),glass,-2.39).rotation.x=Math.PI/2
@@ -53,15 +53,59 @@ async function start(){
     ridge.setMatrixAt(i,new T.Matrix4().makeTranslation(.414*Math.sin(a),1.8,.414*Math.cos(a)))
   }
   cylinder(.257,.16,2.1)
-  cylinder(.217,.28,2.29)
-  cylinder(.278,.09,2.46)
-  const spout=new T.CatmullRomCurve3([[0,2.46],[-.34,2.49],[-.62,2.48],[-.86,2.43],[-.91,2.395]].map(([x,y])=>new T.Vector3(x,y,0)))
-  mesh(new T.TubeGeometry(spout,25,.073,20),collar).scale.z=1.85
-  const tip=mesh(new T.RingGeometry(.045,.074,32),collar,2.395)
-  tip.position.x=-.91
-  tip.rotation.y=-Math.PI/2
-  tip.rotation.x=-.6
-  tip.scale.x=1.85
+  const head=new T.Group()
+  bottle.add(head)
+  head.add(cylinder(.217,.28,2.29),cylinder(.278,.09,2.46))
+  const rim=mesh(new T.TorusGeometry(.268,.018,10,80),collar,2.483)
+  rim.rotation.x=Math.PI/2
+  head.add(rim)
+  const spout=new T.CatmullRomCurve3([[0,2.46],[-.34,2.49],[-.7,2.48],[-1.06,2.41],[-1.16,2.36],[-1.18,2.28]].map(([x,y])=>new T.Vector3(x,y,0)))
+  const arm=mesh(new T.TubeGeometry(spout,48,.073,32),collar)
+  arm.scale.z=1.6
+  const lip=mesh(new T.TorusGeometry(.056,.018,12,48),collar,2.28)
+  lip.position.x=-1.18
+  lip.rotation.x=Math.PI/2
+  lip.scale.y=1.6
+  head.add(arm,lip)
+
+  const gel=new T.MeshPhysicalMaterial({color:0xf49812,roughness:.08,clearcoat:1,
+    clearcoatRoughness:.035,ior:1.42,transparent:true,opacity:.66,envMapIntensity:1.65})
+  // One continuous surface avoids a visible seam between the thread and the bulb.
+  const shape=new T.SphereGeometry(1,48,80)
+  const drop=mesh(shape,gel)
+  drop.frustumCulled=false
+  const coords=shape.attributes.position
+  const original=coords.array.slice()
+  const smooth=T.MathUtils.smoothstep
+  const stroke=p=>.19*(smooth(p,.54,.67)-smooth(p,.78,.92))
+  function dispense(p){
+    head.position.y=-stroke(p)
+    const grow=smooth(p,.59,.79)
+    drop.visible=grow>0&&p<1
+    if(!drop.visible)return
+    const stretch=smooth(p,.68,.83)
+    const release=smooth(p,.83,.865)
+    const fall=Math.max(0,(p-.83)/.17)
+    const radius=.133*Math.cbrt(grow)
+    const length=radius*(1+.58*stretch-.69*smooth(p,.83,.9)+.11*smooth(p,.9,.97))
+    const distance=radius*.82+.39*stretch+3.1*fall*fall
+    drop.position.set(-1.18,2.28-stroke(Math.min(p,.83))-distance,0)
+    const thread=Math.max(0,distance-length)*(1-release)
+    for(let i=0;i<coords.count;i++){
+      const v=original[3*i+1]
+      const u=Math.max(0,v)
+      const taper=1-.5*stretch*(1-release)*u*u
+      const spread=radius*taper
+      const y=length*v+thread*u**5
+      const top=smooth(u,.93,1)*(1-release)*Math.min(1,grow*10)
+      const base=Math.sqrt(Math.max(0,1-v*v))
+      const r=spread*base*(1-.83*stretch*(1-release)*u**8)+top*(.047*u**30+.013*(1-stretch))
+      const angle=(i%49)*Math.PI/24
+      coords.setXYZ(i,-Math.cos(angle)*r,y,Math.sin(angle)*r)
+    }
+    coords.needsUpdate=true
+    shape.computeVertexNormals()
+  }
 
   // Reverse the cylindrical perspective in each product photograph.
   const labels=images.map((img,i)=>{
@@ -114,12 +158,14 @@ async function start(){
     if(Math.abs(target-progress)<.00025)progress=target
     else frame=requestAnimationFrame(draw)
     const p=progress
-    const t=p*p*(3-2*p)
+    const t=smooth(p,0,.54)
+    const close=smooth(p,.24,.56)
     stage.style.setProperty("--shadow",Math.max(0,1-p*5))
-    const scale=(mobile ? .51 : .94)*(1+t*(mobile ? 2.15 : .85))
+    const scale=T.MathUtils.lerp(mobile ? .51 : .94, mobile ? Math.min(2.12,3.3*width/height) : 3.25,close)
     bottle.scale.setScalar(scale)
-    bottle.position.set((mobile?0:1.13*width/height)*(1-t),mobile ? 1.24*(1-t) : 0,0)
-    bottle.rotation.set(.055+.13*t,.18+Math.PI*2*t,-.04+.17*Math.sin(t*Math.PI))
+    bottle.position.set((mobile?0:1.13*width/height)*(1-t)+close*scale*(mobile ? .62 : .67),(mobile ? 1.24*(1-t) : 0)-close*scale*1.82,0)
+    bottle.rotation.set(.055*(1-t),.18*(1-t)+Math.PI*2*t,-.04*(1-t)+.13*Math.sin(t*Math.PI))
+    dispense(p)
     track.style.setProperty('--visible',Math.max(0,1-p*3))
     for(const element of controls)if(element.inert!==(p>=1/3))element.inert=p>=1/3
     track.style.setProperty('--shift',-p*140+'px')

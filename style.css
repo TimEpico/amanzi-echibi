@@ -70,7 +70,7 @@ h1{font-size:16vw;margin:14px 0}.label{font-size:13px}
 }
 
 #stage{display:none;pointer-events:none}
-#track.movie{height:185svh}
+#track.movie{height:275svh}
 .movie .hero{position:sticky;top:76px;height:calc(100svh - 76px);min-height:0;background:#17120e;overflow:hidden}
 .movie .hero #photo{width:110%;height:110%;inset:-5%;filter:blur(19px) brightness(.53);mask-image:none;clip-path:none;object-fit:cover}
 .movie .hero:before{background:linear-gradient(90deg,#130e09 4%,#17120ebe 35%,transparent 72%),linear-gradient(transparent 65%,#140d08)}
